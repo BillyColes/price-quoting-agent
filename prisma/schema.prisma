@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum QuoteStatus {
+  draft
+  sent
+  won
+  lost
+}
+
+enum LineItemType {
+  labor
+  material
+  markup
+}
+
+enum SubscriptionTier {
+  starter
+  growth
+  pro
+}
+
+// Mirrors auth.users in Supabase; id must match the Supabase auth user id.
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  name       String?
+  business   Business? @relation(fields: [businessId], references: [id])
+  businessId String?
+  createdAt  DateTime @default(now())
+}
+
+model Business {
+  id                   String           @id @default(uuid())
+  name                 String
+  logoUrl              String?
+  contactInfo          String?
+  subscriptionTier     SubscriptionTier @default(starter)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  quotesUsedThisPeriod Int              @default(0)
+
+  users          User[]
+  pricingProfile PricingProfile?
+  quotes         Quote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PricingProfile {
+  id                 String   @id @default(uuid())
+  business           Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  businessId         String   @unique
+  defaultLaborRate   Int // cents per hour
+  targetMarginPercent Int // whole percent, e.g. 25 = 25%
+
+  materials MaterialCost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MaterialCost {
+  id               String         @id @default(uuid())
+  pricingProfile   PricingProfile @relation(fields: [pricingProfileId], references: [id], onDelete: Cascade)
+  pricingProfileId String
+  name             String
+  unit             String // e.g. "sq ft", "each", "hour"
+  unitCost         Int // cents
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Quote {
+  id             String      @id @default(uuid())
+  business       Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  businessId     String
+  clientName     String?
+  clientContact  String?
+  jobDescription String
+  status         QuoteStatus @default(draft)
+
+  subtotal     Int // cents
+  marginPercent Int
+  total        Int // cents
+
+  lineItems QuoteLineItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuoteLineItem {
+  id          String       @id @default(uuid())
+  quote       Quote        @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  quoteId     String
+  type        LineItemType
+  description String
+  quantity    Int // stored as integer x100 to avoid floats, e.g. 2.5 -> 250
+  unitCost    Int // cents
+  total       Int // cents
+
+  createdAt DateTime @default(now())
+}

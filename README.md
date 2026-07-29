@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quoting Assistant
 
-## Getting Started
+AI-powered quoting and pricing assistant for small businesses. Turns a job description + your
+pricing rules into a structured, editable quote in minutes. See [CLAUDE.md](./CLAUDE.md) for the
+full product spec.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js (App Router) + TypeScript + Tailwind
+- Supabase (Auth + hosted Postgres)
+- Prisma ORM
+- Anthropic API (Claude) for quote generation
+- Stripe (subscription billing)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Install dependencies**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Create a Supabase project** at [supabase.com](https://supabase.com/dashboard) (free tier is
+   fine). From Project Settings:
+   - **API** → copy the Project URL and `anon public` key.
+   - **Database** → copy the connection string. Use the pooled ("Transaction mode") URI for
+     `DATABASE_URL` and the direct (non-pooled) URI for `DIRECT_URL`.
 
-To learn more about Next.js, take a look at the following resources:
+3. **Get an Anthropic API key** at [console.anthropic.com](https://console.anthropic.com/settings/keys).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **Copy the env file and fill it in**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   cp .env.example .env
+   ```
 
-## Deploy on Vercel
+   Stripe keys can be left blank until you're ready to test billing (see below).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. **Push the database schema**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+6. **Run the dev server**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000, sign up, and walk through onboarding.
+
+## Stripe billing (optional for local dev)
+
+1. Create a [Stripe account](https://dashboard.stripe.com/register) (test mode is on by default).
+2. Create three recurring Products/Prices (Starter/Growth/Pro) under **Product catalog**, and put
+   their price IDs in `STRIPE_PRICE_STARTER` / `_GROWTH` / `_PRO`.
+3. Copy your test **Secret key** (Developers → API keys) into `STRIPE_SECRET_KEY`.
+4. For webhooks locally, install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and run:
+
+   ```bash
+   stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+
+   Copy the printed webhook signing secret into `STRIPE_WEBHOOK_SECRET`.
+
+## Deploying
+
+See the Vercel setup walkthrough your assistant gave you when this project was created — in short:
+push this repo to GitHub, import it in Vercel, and add every variable from `.env.example` as a
+Vercel environment variable (including a **live-mode** Stripe webhook secret for production).
