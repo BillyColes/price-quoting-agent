@@ -16,13 +16,23 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ id
     <div className="mx-auto max-w-2xl px-6 py-10 print:py-0">
       <div className="card print:border-none print:p-0">
         <div className="mb-8 flex items-start justify-between">
-          <div>
-            <h1 className="text-xl font-semibold">{quote.business.name}</h1>
-            {quote.business.contactInfo && (
-              <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-                {quote.business.contactInfo}
-              </p>
+          <div className="flex items-center gap-3">
+            {quote.business.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- data: URLs aren't supported by next/image
+              <img
+                src={quote.business.logoUrl}
+                alt={`${quote.business.name} logo`}
+                className="h-12 w-12 rounded-lg object-contain"
+              />
             )}
+            <div>
+              <h1 className="text-xl font-semibold">{quote.business.name}</h1>
+              {quote.business.contactInfo && (
+                <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+                  {quote.business.contactInfo}
+                </p>
+              )}
+            </div>
           </div>
           <button className="btn-secondary print:hidden" data-print-trigger>
             Print / Save as PDF

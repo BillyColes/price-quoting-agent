@@ -3,6 +3,39 @@ import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
+const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2MB — a logo has no business being bigger than this
+
+async function updateBusinessProfile(formData: FormData) {
+  "use server";
+
+  const user = await getCurrentUser();
+  if (!user?.business) redirect("/onboarding");
+
+  const name = String(formData.get("name") || "").trim();
+  const contactInfo = String(formData.get("contactInfo") || "").trim();
+  if (!name) return;
+
+  const data: { name: string; contactInfo: string | null; logoUrl?: string } = {
+    name,
+    contactInfo: contactInfo || null,
+  };
+
+  const logo = formData.get("logo");
+  if (logo instanceof File && logo.size > 0) {
+    if (logo.size > MAX_LOGO_BYTES || !logo.type.startsWith("image/")) {
+      // Silently skip an invalid upload rather than blocking the rest of the save —
+      // matches how AI/other soft failures are handled elsewhere in this app.
+    } else {
+      const bytes = Buffer.from(await logo.arrayBuffer());
+      data.logoUrl = `data:${logo.type};base64,${bytes.toString("base64")}`;
+    }
+  }
+
+  await prisma.business.update({ where: { id: user.business.id }, data });
+
+  revalidatePath("/pricing-profile");
+}
+
 async function updateProfile(formData: FormData) {
   "use server";
 
@@ -75,6 +108,60 @@ export default async function PricingProfilePage() {
   return (
     <div className="page-md">
       <h1 className="mb-6 text-2xl font-semibold">Pricing profile</h1>
+
+      <section className="card mb-6">
+        <h2 className="mb-4 text-lg font-medium">Business profile</h2>
+        <form action={updateBusinessProfile} className="flex flex-col gap-4">
+          <div className="flex items-center gap-4">
+            {user.business.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- data: URLs aren't supported by next/image
+              <img
+                src={user.business.logoUrl}
+                alt={`${user.business.name} logo`}
+                className="h-16 w-16 rounded-lg border object-contain p-1"
+                style={{ borderColor: "var(--border)" }}
+              />
+            ) : (
+              <div
+                className="flex h-16 w-16 items-center justify-center rounded-lg border text-xs"
+                style={{ borderColor: "var(--border)", color: "var(--subtle-foreground)" }}
+              >
+                No logo
+              </div>
+            )}
+            <label className="field-label flex-1">
+              Logo
+              <input type="file" name="logo" accept="image/*" className="field mt-1 py-1.5" />
+              <span className="mt-1 block text-xs" style={{ color: "var(--subtle-foreground)" }}>
+                PNG or JPG, up to 2MB. Shown on your quotes.
+              </span>
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <label className="field-label flex-1">
+              Business name
+              <input
+                name="name"
+                required
+                defaultValue={user.business.name}
+                className="field mt-1"
+              />
+            </label>
+            <label className="field-label flex-1">
+              Contact info
+              <input
+                name="contactInfo"
+                defaultValue={user.business.contactInfo ?? ""}
+                placeholder="Phone / email for quotes"
+                className="field mt-1"
+              />
+            </label>
+          </div>
+          <button type="submit" className="btn-primary self-start">
+            Save business profile
+          </button>
+        </form>
+      </section>
 
       <section className="card mb-6">
         <h2 className="mb-4 text-lg font-medium">Labor & margin</h2>
