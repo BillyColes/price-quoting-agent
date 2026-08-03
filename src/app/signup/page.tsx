@@ -33,51 +33,51 @@ export default function SignupPage() {
 
   if (submitted) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
-        <h1 className="text-2xl font-semibold">Check your email</h1>
-        <p className="text-gray-600">
-          We sent a confirmation link to {email}. Click it to finish creating your account.
-        </p>
+      <div className="flex min-h-[80vh] items-center justify-center px-4">
+        <div className="card w-full max-w-sm">
+          <h1 className="mb-2 text-2xl font-semibold">Check your email</h1>
+          <p style={{ color: "var(--muted-foreground)" }}>
+            We sent a confirmation link to {email}. Click it to finish creating your account.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-semibold">Create your account</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="rounded border px-3 py-2"
-        />
-        <input
-          type="password"
-          required
-          minLength={6}
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded border px-3 py-2"
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Creating account..." : "Sign up"}
-        </button>
-      </form>
-      <p className="text-sm text-gray-600">
-        Already have an account?{" "}
-        <Link href="/login" className="underline">
-          Log in
-        </Link>
-      </p>
+    <div className="flex min-h-[80vh] items-center justify-center px-4">
+      <div className="card w-full max-w-sm">
+        <h1 className="mb-6 text-2xl font-semibold">Create your account</h1>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <input
+            type="email"
+            required
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field"
+          />
+          {error && <p className="text-sm" style={{ color: "var(--status-critical)" }}>{error}</p>}
+          <button type="submit" disabled={loading} className="btn-primary mt-1">
+            {loading ? "Creating account..." : "Sign up"}
+          </button>
+        </form>
+        <p className="mt-5 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          Already have an account?{" "}
+          <Link href="/login" className="underline" style={{ color: "var(--accent)" }}>
+            Log in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

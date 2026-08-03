@@ -29,13 +29,15 @@ export default function BillingActions({ currentTier }: { currentTier: Subscript
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {PLANS.map((plan) => (
-        <div key={plan.id} className="rounded border p-4">
+        <div key={plan.id} className="card">
           <h2 className="font-medium">{plan.name}</h2>
-          <p className="mb-3 text-sm text-gray-600">{plan.blurb}</p>
+          <p className="mb-4 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            {plan.blurb}
+          </p>
           <button
             onClick={() => subscribe(plan.id)}
             disabled={loadingTier !== null || currentTier === plan.id}
-            className="w-full rounded bg-black px-3 py-2 text-sm text-white disabled:opacity-50"
+            className="btn-primary w-full"
           >
             {currentTier === plan.id
               ? "Current plan"

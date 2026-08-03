@@ -14,43 +14,52 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-10 print:py-0">
-      <div className="mb-8 flex items-start justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">{quote.business.name}</h1>
-          {quote.business.contactInfo && (
-            <p className="text-sm text-gray-600">{quote.business.contactInfo}</p>
-          )}
+      <div className="card print:border-none print:p-0">
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-xl font-semibold">{quote.business.name}</h1>
+            {quote.business.contactInfo && (
+              <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+                {quote.business.contactInfo}
+              </p>
+            )}
+          </div>
+          <button className="btn-secondary print:hidden" data-print-trigger>
+            Print / Save as PDF
+          </button>
         </div>
-        <button className="print:hidden rounded border px-3 py-1 text-sm" data-print-trigger>
-          Print / Save as PDF
-        </button>
-      </div>
 
-      {quote.clientName && <p className="mb-1 text-sm">Prepared for: {quote.clientName}</p>}
-      <p className="mb-6 text-sm text-gray-600">{quote.jobDescription}</p>
+        {quote.clientName && <p className="mb-1 text-sm">Prepared for: {quote.clientName}</p>}
+        <p className="mb-6 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          {quote.jobDescription}
+        </p>
 
-      <table className="mb-6 w-full text-sm">
-        <thead>
-          <tr className="border-b text-left text-gray-500">
-            <th className="py-2">Description</th>
-            <th>Qty</th>
-            <th>Unit cost</th>
-            <th className="text-right">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {quote.lineItems.map((li) => (
-            <tr key={li.id} className="border-b">
-              <td className="py-2">{li.description}</td>
-              <td>{(li.quantity / 100).toFixed(2)}</td>
-              <td>{money(li.unitCost)}</td>
-              <td className="text-right">{money(li.total)}</td>
+        <table className="mb-6 w-full text-sm">
+          <thead>
+            <tr
+              className="border-b text-left"
+              style={{ borderColor: "var(--border)", color: "var(--subtle-foreground)" }}
+            >
+              <th className="py-2 font-normal">Description</th>
+              <th className="font-normal">Qty</th>
+              <th className="font-normal">Unit cost</th>
+              <th className="text-right font-normal">Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {quote.lineItems.map((li) => (
+              <tr key={li.id} className="border-b" style={{ borderColor: "var(--border)" }}>
+                <td className="py-2">{li.description}</td>
+                <td>{(li.quantity / 100).toFixed(2)}</td>
+                <td>{money(li.unitCost)}</td>
+                <td className="text-right">{money(li.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-      <div className="flex justify-end text-lg font-semibold">Total: {money(quote.total)}</div>
+        <div className="flex justify-end text-lg font-semibold">Total: {money(quote.total)}</div>
+      </div>
 
       <PrintButtonScript />
     </div>

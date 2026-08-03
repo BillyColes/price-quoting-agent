@@ -44,51 +44,48 @@ export default async function OnboardingPage() {
   if (user.business) redirect("/");
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-semibold">Set up your business</h1>
-      <p className="text-sm text-gray-600">
-        This grounds every quote the AI generates — you can edit it any time.
-      </p>
-      <form action={createBusiness} className="flex flex-col gap-3">
-        <input
-          name="name"
-          required
-          placeholder="Business name"
-          className="rounded border px-3 py-2"
-        />
-        <input
-          name="contactInfo"
-          placeholder="Contact info (phone / email for quotes)"
-          className="rounded border px-3 py-2"
-        />
-        <label className="text-sm text-gray-600">
-          Default labor rate ($/hour)
+    <div className="flex min-h-[80vh] items-center justify-center px-4">
+      <div className="card w-full max-w-md">
+        <h1 className="text-2xl font-semibold">Set up your business</h1>
+        <p className="mt-1 mb-6 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          This grounds every quote the AI generates — you can edit it any time.
+        </p>
+        <form action={createBusiness} className="flex flex-col gap-3">
+          <input name="name" required placeholder="Business name" className="field" />
           <input
-            name="laborRate"
-            type="number"
-            required
-            min="1"
-            step="0.01"
-            placeholder="75"
-            className="mt-1 w-full rounded border px-3 py-2"
+            name="contactInfo"
+            placeholder="Contact info (phone / email for quotes)"
+            className="field"
           />
-        </label>
-        <label className="text-sm text-gray-600">
-          Target margin (%)
-          <input
-            name="targetMargin"
-            type="number"
-            required
-            min="0"
-            max="100"
-            placeholder="25"
-            className="mt-1 w-full rounded border px-3 py-2"
-          />
-        </label>
-        <button type="submit" className="rounded bg-black px-3 py-2 text-white">
-          Continue
-        </button>
-      </form>
+          <label className="field-label">
+            Default labor rate ($/hour)
+            <input
+              name="laborRate"
+              type="number"
+              required
+              min="1"
+              step="0.01"
+              placeholder="75"
+              className="field mt-1"
+            />
+          </label>
+          <label className="field-label">
+            Target margin (%)
+            <input
+              name="targetMargin"
+              type="number"
+              required
+              min="0"
+              max="100"
+              placeholder="25"
+              className="field mt-1"
+            />
+          </label>
+          <button type="submit" className="btn-primary mt-1">
+            Continue
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

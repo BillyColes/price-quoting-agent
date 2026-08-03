@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f9f9f7;
+  --surface: #ffffff;
+  --foreground: #0b0b0b;
+  --muted-foreground: #52514e;
+  --subtle-foreground: #898781;
+  --border: rgba(11, 11, 11, 0.1);
+  --accent: #2a78d6;
+  --accent-hover: #1c5cab;
+  --accent-contrast: #ffffff;
+  --status-good: #0ca30c;
+  --status-warning: #c98500;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0d0d0d;
+    --surface: #1a1a19;
+    --foreground: #ffffff;
+    --muted-foreground: #c3c2b7;
+    --subtle-foreground: #898781;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #3987e5;
+    --accent-hover: #5598e7;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium
+      transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    color: var(--accent-contrast);
+    background: var(--accent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  .btn-secondary {
+    @apply border;
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--background);
+  }
+  .btn-danger-text {
+    @apply text-sm underline;
+    color: var(--status-critical);
+  }
+
+  .field {
+    @apply w-full rounded-lg border bg-transparent px-3 py-2 text-sm outline-none transition-colors;
+    border-color: var(--border);
+  }
+  .field:focus {
+    border-color: var(--accent);
+  }
+  .field-label {
+    @apply mb-1 block text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .card,
+  .stat-tile {
+    @apply rounded-xl border p-6;
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .stat-tile {
+    @apply flex flex-col gap-1;
+  }
+
+  .page,
+  .page-sm,
+  .page-md,
+  .page-lg {
+    @apply mx-auto w-full px-4 py-10;
+  }
+  .page-sm {
+    @apply max-w-md;
+  }
+  .page-md {
+    @apply max-w-2xl;
+  }
+  .page-lg {
+    @apply max-w-4xl;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize;
+  }
+  .badge-draft {
+    background: color-mix(in oklab, var(--subtle-foreground) 18%, transparent);
+    color: var(--muted-foreground);
+  }
+  .badge-sent {
+    background: color-mix(in oklab, var(--status-warning) 18%, transparent);
+    color: var(--status-warning);
+  }
+  .badge-won {
+    background: color-mix(in oklab, var(--status-good) 18%, transparent);
+    color: var(--status-good);
+  }
+  .badge-lost {
+    background: color-mix(in oklab, var(--status-critical) 18%, transparent);
+    color: var(--status-critical);
+  }
+
+  .stat-tile-label {
+    @apply text-sm;
+    color: var(--muted-foreground);
+  }
+  .stat-tile-value {
+    @apply text-3xl font-semibold tracking-tight;
+  }
 }

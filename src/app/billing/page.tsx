@@ -10,9 +10,9 @@ export default async function BillingPage() {
   const currentTier = user.business.subscriptionTier;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="page-md">
       <h1 className="mb-2 text-2xl font-semibold">Billing</h1>
-      <p className="mb-6 text-sm text-gray-600">
+      <p className="mb-6 text-sm" style={{ color: "var(--muted-foreground)" }}>
         Current plan: <span className="font-medium capitalize">{currentTier}</span>
       </p>
       <BillingActions currentTier={currentTier} />

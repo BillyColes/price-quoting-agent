@@ -73,13 +73,13 @@ export default async function PricingProfilePage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="page-md">
       <h1 className="mb-6 text-2xl font-semibold">Pricing profile</h1>
 
-      <section className="mb-10">
-        <h2 className="mb-3 text-lg font-medium">Labor & margin</h2>
+      <section className="card mb-6">
+        <h2 className="mb-4 text-lg font-medium">Labor & margin</h2>
         <form action={updateProfile} className="flex flex-wrap items-end gap-3">
-          <label className="text-sm text-gray-600">
+          <label className="field-label">
             Default labor rate ($/hour)
             <input
               name="laborRate"
@@ -87,10 +87,10 @@ export default async function PricingProfilePage() {
               step="0.01"
               min="1"
               defaultValue={(profile.defaultLaborRate / 100).toFixed(2)}
-              className="mt-1 block rounded border px-3 py-2"
+              className="field mt-1"
             />
           </label>
-          <label className="text-sm text-gray-600">
+          <label className="field-label">
             Target margin (%)
             <input
               name="targetMargin"
@@ -98,42 +98,45 @@ export default async function PricingProfilePage() {
               min="0"
               max="100"
               defaultValue={profile.targetMarginPercent}
-              className="mt-1 block rounded border px-3 py-2"
+              className="field mt-1"
             />
           </label>
-          <button type="submit" className="rounded bg-black px-3 py-2 text-white">
+          <button type="submit" className="btn-primary">
             Save
           </button>
         </form>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-medium">Materials</h2>
+      <section className="card">
+        <h2 className="mb-4 text-lg font-medium">Materials</h2>
         <ul className="mb-4 flex flex-col gap-2">
           {materials.map((m) => (
             <li
               key={m.id}
-              className="flex items-center justify-between rounded border px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
+              style={{ borderColor: "var(--border)" }}
             >
               <span>
                 {m.name} — ${(m.unitCost / 100).toFixed(2)} / {m.unit}
               </span>
               <form action={deleteMaterial}>
                 <input type="hidden" name="id" value={m.id} />
-                <button type="submit" className="text-red-600 underline">
+                <button type="submit" className="btn-danger-text">
                   Remove
                 </button>
               </form>
             </li>
           ))}
           {materials.length === 0 && (
-            <li className="text-sm text-gray-500">No materials yet — add your first below.</li>
+            <li className="text-sm" style={{ color: "var(--subtle-foreground)" }}>
+              No materials yet — add your first below.
+            </li>
           )}
         </ul>
 
         <form action={addMaterial} className="flex flex-wrap items-end gap-3">
-          <input name="name" required placeholder="Material name" className="rounded border px-3 py-2" />
-          <input name="unit" required placeholder="Unit (e.g. sq ft)" className="w-32 rounded border px-3 py-2" />
+          <input name="name" required placeholder="Material name" className="field flex-1" />
+          <input name="unit" required placeholder="Unit (e.g. sq ft)" className="field w-32" />
           <input
             name="unitCost"
             type="number"
@@ -141,9 +144,9 @@ export default async function PricingProfilePage() {
             step="0.01"
             min="0.01"
             placeholder="Cost ($)"
-            className="w-28 rounded border px-3 py-2"
+            className="field w-28"
           />
-          <button type="submit" className="rounded border px-3 py-2">
+          <button type="submit" className="btn-secondary">
             Add material
           </button>
         </form>

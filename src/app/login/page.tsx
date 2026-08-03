@@ -30,40 +30,38 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-semibold">Log in</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="rounded border px-3 py-2"
-        />
-        <input
-          type="password"
-          required
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded border px-3 py-2"
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-      </form>
-      <p className="text-sm text-gray-600">
-        No account?{" "}
-        <Link href="/signup" className="underline">
-          Sign up
-        </Link>
-      </p>
+    <div className="flex min-h-[80vh] items-center justify-center px-4">
+      <div className="card w-full max-w-sm">
+        <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <input
+            type="email"
+            required
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field"
+          />
+          <input
+            type="password"
+            required
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field"
+          />
+          {error && <p className="text-sm" style={{ color: "var(--status-critical)" }}>{error}</p>}
+          <button type="submit" disabled={loading} className="btn-primary mt-1">
+            {loading ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+        <p className="mt-5 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          No account?{" "}
+          <Link href="/signup" className="underline" style={{ color: "var(--accent)" }}>
+            Sign up
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
