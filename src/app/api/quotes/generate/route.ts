@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { anthropic } from "@/lib/anthropic";
+import { getAnthropic } from "@/lib/anthropic";
 
 // The model must return only line items as JSON — no prose — so we can validate
 // and insert them directly as QuoteLineItem rows. Quantities are integers x100
@@ -67,6 +67,7 @@ export async function POST(request: Request) {
   let lineItems: z.infer<typeof lineItemSchema>[] = [];
 
   try {
+    const anthropic = getAnthropic();
     const message = await anthropic.messages.create({
       model: "claude-sonnet-5",
       max_tokens: 2000,
