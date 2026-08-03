@@ -164,7 +164,11 @@ export default async function PricingProfilePage() {
       </section>
 
       <section className="card mb-6">
-        <h2 className="mb-4 text-lg font-medium">Labor & margin</h2>
+        <h2 className="text-lg font-medium">Labor & margin</h2>
+        <p className="mb-4 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          These are the defaults pre-filled when you start a new quote — you can override either
+          one per quote from the New Quote page without changing these account-wide settings.
+        </p>
         <form action={updateProfile} className="flex flex-wrap items-end gap-3">
           <label className="field-label">
             Default labor rate ($/hour)

@@ -89,6 +89,7 @@ model Quote {
 
   subtotal     Int // cents
   marginPercent Int
+  laborRate    Int @default(0) // cents/hour actually used for this quote (override or business default)
   total        Int // cents
 
   lineItems QuoteLineItem[]

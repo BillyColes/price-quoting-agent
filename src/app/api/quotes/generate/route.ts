@@ -17,18 +17,18 @@ const quoteResponseSchema = z.object({
   lineItems: z.array(lineItemSchema).min(1),
 });
 
-function buildSystemPrompt(pricingProfile: {
-  defaultLaborRate: number;
-  targetMarginPercent: number;
+function buildSystemPrompt(rates: {
+  laborRate: number;
+  marginPercent: number;
   materials: { name: string; unit: string; unitCost: number }[];
 }) {
   return `You are a pricing assistant for a small business that quotes custom jobs.
 Given a job description, return a line-item cost breakdown grounded in this business's pricing data:
 
-Default labor rate: $${(pricingProfile.defaultLaborRate / 100).toFixed(2)}/hour
-Target margin: ${pricingProfile.targetMarginPercent}%
+Labor rate for this quote: $${(rates.laborRate / 100).toFixed(2)}/hour
+Target margin for this quote: ${rates.marginPercent}%
 Known materials:
-${pricingProfile.materials.map((m) => `- ${m.name}: $${(m.unitCost / 100).toFixed(2)} per ${m.unit}`).join("\n") || "(none on file — estimate reasonable materials and costs)"}
+${rates.materials.map((m) => `- ${m.name}: $${(m.unitCost / 100).toFixed(2)} per ${m.unit}`).join("\n") || "(none on file — estimate reasonable materials and costs)"}
 
 Respond with ONLY valid JSON matching this exact shape, no prose, no markdown fences:
 {
@@ -59,10 +59,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Job description is required." }, { status: 400 });
   }
 
+  const overridesSchema = z.object({
+    laborRateDollars: z.number().positive().optional(),
+    marginPercent: z.number().min(0).max(100).optional(),
+  });
+  const overrides = overridesSchema.parse({
+    laborRateDollars: body.laborRateDollars != null ? Number(body.laborRateDollars) : undefined,
+    marginPercent: body.marginPercent != null ? Number(body.marginPercent) : undefined,
+  });
+
   const pricingProfile = await prisma.pricingProfile.findUniqueOrThrow({
     where: { businessId: user.business.id },
     include: { materials: true },
   });
+
+  // Per-quote override, falling back to the business's default pricing profile —
+  // never mutates PricingProfile itself, so account-wide defaults are untouched.
+  const laborRate =
+    overrides.laborRateDollars != null
+      ? Math.round(overrides.laborRateDollars * 100)
+      : pricingProfile.defaultLaborRate;
+  const marginPercent = overrides.marginPercent ?? pricingProfile.targetMarginPercent;
 
   let lineItems: z.infer<typeof lineItemSchema>[] = [];
 
@@ -71,7 +88,7 @@ export async function POST(request: Request) {
     const message = await anthropic.messages.create({
       model: "claude-sonnet-5",
       max_tokens: 2000,
-      system: buildSystemPrompt(pricingProfile),
+      system: buildSystemPrompt({ laborRate, marginPercent, materials: pricingProfile.materials }),
       messages: [{ role: "user", content: jobDescription }],
     });
 
@@ -97,7 +114,8 @@ export async function POST(request: Request) {
       clientContact,
       jobDescription,
       subtotal,
-      marginPercent: pricingProfile.targetMarginPercent,
+      marginPercent,
+      laborRate,
       total: subtotal,
       lineItems: {
         create: computed.map((li) => ({
